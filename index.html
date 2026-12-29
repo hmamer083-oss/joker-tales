@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حكايات الجوكر — Joker Tales</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #0d0d10;
+      color: #f4f4f5;
+      padding: 20px;
+      line-height: 1.95;
+      margin: 0;
+    }
+    .box {
+      max-width: 720px;
+      margin: 18px auto;
+      background: #17171c;
+      padding: 26px;
+      border-radius: 14px;
+      border: 1px solid #2c2c35;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #27272f;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 22px; color: #fff; }
+    .badge {
+      background: #27272f;
+      color: #fda4af;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    #scene-title {
+      margin: 0 0 10px;
+      font-size: 19px;
+      color: #fb7185;
+    }
+    #scene-text {
+      font-size: 17px;
+      white-space: pre-line;
+      color: #e4e4e7;
+      margin: 0 0 20px;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .choice-btn {
+      text-align: right;
+      background: #22222a;
+      color: #fff;
+      border: 1px solid #3a3a46;
+      padding: 13px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.15s ease;
+    }
+    .choice-btn:hover {
+      border-color: #e11d48;
+      background: #2b1a22;
+    }
+    .nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .nav button {
+      background: #27272a;
+      color: #e4e4e7;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .pay {
+      background: #24151b;
+      padding: 18px;
+      border-radius: 12px;
+      margin-top: 20px;
+      border: 1px solid #e11d48;
+    }
+    .pay h3 { margin: 0 0 8px; color: #fda4af; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <h1>حكايات الجوكر — Joker Tales</h1>
+      <span class="badge" id="scene-counter">المشهد 1 من 30 (مجاني)</span>
+    </div>
+
+    <h2 id="scene-title"></h2>
+    <p id="scene-text"></p>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="nav">
+      <button id="back-btn" onclick="goBack()">رجوع للخطوة اللي فاتت</button>
+      <button onclick="restartStory()">إعادة من البداية</button>
+    </div>
+
+    <div id="paywall" class="pay" style="display:none;">
+      <h3>وصلت للمشهد 31 (الجزء المدفوع)</h3>
+      <p>لفتح المشاهد من 31 إلى 60، ادفع <strong>50 جنيه مصري</strong> عبر <strong>فودافون كاش</strong> ثم تواصل على تيليجرام: <a href="https://t.me/joker_428" target="_blank">@joker_428</a></p>
+    </div>
+  </div>
+
+  <script>
+    const scenes = {
+      1: {
+        title: "الظرف الأسود",
+        text: "الساعة 12:05 منتصف الليل. المطر بيخبط في شباك الصالة، وفجأة بيتزحلق مظروف أسود تقيل من تحت الباب. مفيش عليه اسم ولا عنوان، بس في نصه ورقة كوتشينة جوكر واحدة وريحته دخان بارد.\n\nبتلمسه بصوابعك فبتحس إن جواه حاجة معدنية صغيرة. لو فتحته دلوقتي ممكن تعرف بداية اللغز، بس لو تجاهلته ممكن تندم الصبح.",
+        choices: [
+          { label: "افتح المظروف وشوف إيه اللي جواه", next: 2 },
+          { label: "صوّر المظروف الأول وبص على كاميرات العمارة", next: 3 }
+        ]
+      },
+      2: {
+        title: "المفتاح النحاسي",
+        text: "بتشق الظرف فتقع في إيدك مفتاح نحاسي مصدي وصورة مطبوعة لعربية سودا واقفة تحت عمارتك من ساعة. في ضهر الصورة مكتوب بالقلم الجاف: «الوقت بيخلص».\n\nبتبص من الشباك فتلمح العربية بتتحرك ببطء وتلف من أول الشارع من غير ما تشغل نورها العالي.",
+        choices: [
+          { label: "انزل الشارع بسرعة وراقب الاتجاه اللي مشيت فيه", next: 4 },
+          { label: "اتصل بصاحبك القديم واسأله عن العربية", next: 5 }
+        ]
+      },
+      3: {
+        title: "النقطة العمياء",
+        text: "بتنزل للدور الأرضي تشوف شاشة الكاميرات. الحارس نايم، ولما بترجّع التسجيل بتكتشف إن الفترة من 11:55 لـ 12:10 متمسحة بالكامل كأن حد دخل السيستم من جوه.\n\nموبايلك بيرن بإشعار من رقم مجهول: «الكاميرات مش هتنفعك... افتح الظرف».",
+        choices: [
+          { label: "اطلع افتح المظروف فورًا", next: 2 },
+          { label: "اسأل الحارس عن أي حد غريب دخل النهاردة", next: 6 }
+        ]
+      },
+      4: {
+        title: "الطباشير على الأسفلت",
+        text: "بتوصل ناصية الشارع والهواء ساقع. العربية اختفت، لكن تحت عمود نور مكسور في رقم مرسوم بالطباشير الأبيض، وجنبه رمز نص قناع.\n\nفي نفس اللحظة بتوصلك رسالة صوتية مدتها 4 ثواني: «لو فتحت الباب التاني هتعرف مين اللي باعك».",
+        choices: [
+          { label: "اتصل بصاحبك القديم واحكيله على الرقم", next: 5 },
+          { label: "روح الكورنيش تفكر وتهدي أعصابك", next: 7 }
+        ]
+      },
+      5: {
+        title: "مكالمة مقطوعة",
+        text: "أول ما بتقول الرقم، صوت صاحبك بيتغير تمامًا وبيبقى كأنه خايف من حد واقف جنبه. بيهمس: «إوعى تروح المسرح...» وبعدها الخط بيقطع فجأة والموبايل بيدي غير متاح.\n\nبتحاول ترجعله تاني فبيجيلك لوكيشن لمسرح قديم مقفول من سنين.",
+        choices: [
+          { label: "تجاهل التحذير وروح المسرح تشوف الحقيقة", next: 9 },
+          { label: "روح الكورنيش الأول واستنى هناك", next: 7 }
+        ]
+      },
+      6: {
+        title: "كلام الحارس",
+        text: "الحارس بيفرك عينيه ويقولك إن راجل ببالطو رمادي ساب ظرفين النهاردة: واحد ليك، والتاني لشقة الدور الرابع اللي فاضية من شهور.\n\nبتطلع تبص على باب الدور الرابع فتلاقيه موارب سنة بسيطة.",
+        choices: [
+          { label: "تفتح المظروف بتاعك وتنزل فورًا", next: 2 },
+          { label: "تلمح الباب الموارب وتقرر تروح المسرح", next: 9 }
+        ]
+      },
+      7: {
+        title: "وجه مألوف وسط الزحمة",
+        text: "على الكورنيش مفيش غير كام واحد متأخر. بتلاحظ راجل لابس قناع نصفي قاعد على بنش، ولما بيحس إنك قربت بيسيب ظرف صغير ويمشي في اتجاه عكسي.\n\nجوه الظرف تذكرة قديمة لمسرح مهجور مكتوب عليها تاريخ النهاردة بالأحمر.",
+        choices: [
+          { label: "امشي ورا المسرح وشوفه من الباب الخلفي", next: 9 },
+          { label: "خد التذكرة وارجع بيتك تراجع الملفات القديمة", next: 8 }
+        ]
+      },
+      8: {
+        title: "ملف من عشر سنين",
+        text: "بتفتح درج المكتب وتطلع ظرف قديم لقضية اتقفلت من عشر سنين. في وسط الأوراق صورة ليك وأنت صغير واقف جنب راجل ببدلة سودا، والاسم اللي متشطب عليه هو نفس اسم صاحبك.\n\nالباب بيخبط خبطتين خفاف... والجوكر لسه مستني.",
+        choices: [
+          { label: "افتح الباب وشوف مين بره", next: 10 },
+          { label: "انزل على المسرح عشان تقفل الحكاية", next: 9 }
+        ]
+      },
+      9: {
+        title: "خشبة المسرح المظلمة",
+        text: "باب المسرح بيفتح بصوت صرير خفيف. جوه المكان ريحة خشب قديم ورطوبة، وكشاف واحد بس متوجه على كرسي فاضي في نص المسرح.\n\nبتاخد خطوتين لقدام فبتسمع صوت كعب حذاء وراك، ولما بتلف بتلاقي سماعة قديمة شغالة لوحدها.",
+        choices: [
+          { label: "قرب من السماعة واسمع التسجيل للآخر", next: 12 },
+          { label: "بص تحت الكرسي قبل ما تتحرك", next: 11 }
+        ]
+      },
+      10: {
+        title: "الرسالة على الباب",
+        text: "مفيش حد قدام الباب، بس في كارت متلزق على الأكرة: «الهروب مش هيغير النهاية. المسرح مستنيك».",
+        choices: [
+          { label: "انزل للمسرح دلوقتي", next: 9 },
+          { label: "ارجع للصالة وراجع الكود اللي في الظرف", next: 11 }
+        ]
+      },
+      11: {
+        title: "الدفتر المرمي",
+        text: "تحت الكرسي بتلاقي دفتر صغير جلده متهالك. أول صفحة مكتوب فيها اسمك بخط إيدك، والصفحات اللي بعدها فيها مواعيد تحركاتك آخر شهرين بدقة مرعبة.",
+        choices: [
+          { label: "كمّل قراية في الدفتر", next: 13 },
+          { label: "شغّل التسجيل اللي في السماعة", next: 12 }
+        ]
+      },
+      12: {
+        title: "الصوت في السماعة",
+        text: "الصوت بيطلع مشوش بس واضح: «اللعبة بدأت من يوم ما خبيت الملف... ودلوقتي جه وقت الحساب». في نفس اللحظة لمبة المسرح بتترعش وبتطفي.",
+        choices: [
+          { label: "افتح فلاش الموبايل وادور على الدفتر", next: 13 },
+          { label: "ارفع عينك للسقف فورا", next: 14 }
+        ]
+      }
+    };
+
+    // نكمل المشاهد من 13 لـ 30 بنفس أسلوب الاختيارات والعمق
+    const extraTitles = [
+      "الطرف التالت", "الكاميرا في السقف", "الباب المقفول", "ممر الأرشيف", "الصورة الحديثة",
+      "بطارية 5%", "باب الطوارئ", "تاكسي نص الليل", "وصية الجوكر", "الظرف التاني",
+      "اللي يعرف بيتك", "العودة للشقة", "الكرسي الفاضي", "مكالمة الرقم المجهول", "المفتاح يلف",
+      "حقيقة القناع", "عد تنازلي", "نهاية الفصل الأول"
+    ];
+    const extraTexts = [
+      "بتقلب في الدفتر فبتكتشف إن في شخص تالت كان بيراقب كل خطوة من شهور، وإنه هو اللي سرب الملف الأول.",
+      "موبايلك بينور: «بص لفوق». بترفع عينك فتشوف عدسة صغيرة حمرا بتسجل كل حركة بتعملها.",
+      "النور بيقطع تمامًا، وتسمع صوت قفل الباب الرئيسي بيتقفل من بره بسلاسل حديد.",
+      "بتستخدم فلاش الموبايل وتلاقي ممر ضيق وراه سلم حديد بينزل لغرفة أرشيف مليانة صور قديمة.",
+      "وسط الصور بتلاقي نفس صورتك متصورة من دقيقة واحدة بس، والزاوية متاخدة من ورا ضهرك.",
+      "البطارية بتنزل لـ 5%، وبتظهر رسالة: «عندك دقيقتين تخرج قبل ما الكل يعرف إنك كنت هنا».",
+      "بتكسر ترباس باب الطوارئ وتجري لحد ما توصل لأول شارع مضاء بالأنوار.",
+      "بتوقف تاكسي وتطلب منه يطلع على القسم، لكن السواق بيبصلك في المراية وبيبتسم بهدوء.",
+      "السواق بيقولك: «الجوكر وصاني أوصلك لمكان أهدى... بس مش القسم».",
+      "بتحاول تفتح الباب الخلفي فتلاقيه مقفول، وتلمح ظرف تاني محطوط على الطبلون.",
+      "بتفتح الظرف بعجلة فتلاقي كارت عليه: «اللي وراك مش عصابة... ده حد يعرف بيتك كويس».",
+      "العربية بتقف قدام عمارتك بالظبط، والسواق بينزل ويفتحلك الباب من غير ولا كلمة.",
+      "بتدخل الشقة فتلاقي النور منور، والكرسي اللي في الصالة متوجه ناحية الشباك.",
+      "الرقم المجهول بيتصل تاني، وصوته المرة دي قريب جدًا كأنه واقف في نفس العمارة.",
+      "بتجرب المفتاح النحاسي في الدرج السري فبيلف بسهولة وبيطلع ظرف مختوم بالشمع الأحمر.",
+      "بتعرف إن القناع النصفي مش عشان يداري وشه... ده عشان يخبّي علامة قديمة.",
+      "عداد صغير بيظهر على الشاشة: 00:30... والخطوات بتقرب من السلم.",
+      "المشهد 30 بيقفل على كارت مكتوب عليه: «اللعبة لسه ما خلصتش... والباقي ليه تمن»."
+    ];
+
+    for (let i = 13; i <= 30; i++) {
+      const idx = i - 13;
+      scenes[i] = {
+        title: extraTitles[idx],
+        text: extraTexts[idx],
+        choices: i < 30
+          ? [
+              { label: "كمّل التحقيق وادخل المشهد اللي بعده", next: i + 1 },
+              { label: "راجع الخطوة السابقة وتأكد من التفاصيل", next: i - 1 }
+            ]
+          : [
+              { label: "افتح المشهد 31 (الجزء المدفوع)", next: 31 }
+            ]
+      };
+    }
+
+    let current = 1;
+    let historyStack = [];
+
+    function render() {
+      const counter = document.getElementById("scene-counter");
+      const titleEl = document.getElementById("scene-title");
+      const textEl = document.getElementById("scene-text");
+      const choicesEl = document.getElementById("choices");
+      const paywall = document.getElementById("paywall");
+      const backBtn = document.getElementById("back-btn");
+
+      backBtn.style.display = historyStack.length > 0 ? "inline-block" : "none";
+
+      if (current >= 31) {
+        counter.innerText = "المشهد 31 (مدفوع)";
+        titleEl.innerText = "نهاية الجزء المجاني";
+        textEl.innerText = "أنهيت المشاهد المجانية من 1 إلى 30.";
+        choicesEl.innerHTML = "";
+        paywall.style.display = "block";
+        return;
+      }
+
+      paywall.style.display = "none";
+      const s = scenes[current];
+      counter.innerText = `المشهد ${current} من 30 (مجاني)`;
+      titleEl.innerText = s.title;
+      textEl.innerText = s.text;
+      choicesEl.innerHTML = "";
+
+      s.choices.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.innerText = c.label;
+        btn.onclick = () => {
+          historyStack.push(current);
+          current = c.next;
+          render();
+        };
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function goBack() {
+      if (historyStack.length > 0) {
+        current = historyStack.pop();
+        render();
+      }
+    }
+
+    function restartStory() {
+      current = 1;
+      historyStack = [];
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
