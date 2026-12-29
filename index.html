@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joker Tales</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #111; color: #f5f5f5; padding: 24px; line-height: 1.8; }
+    .box { max-width: 680px; margin: auto; background: #1c1c1c; padding: 24px; border-radius: 12px; }
+    button { background: #e11d48; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    .pay { background: #27272a; padding: 16px; border-radius: 10px; margin-top: 16px; border: 1px solid #f43f5e; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>حكايات الجوكر — Joker Tales</h1>
+    <p id="scene-text">المشهد 1: بداية الغموض... مجاني حتى المشهد 30.</p>
+    <button id="next-btn" onclick="nextScene()">المشهد التالي</button>
+    <div id="paywall" class="pay" style="display:none;">
+      <h3>وصلت للمشهد 31 (الجزء المدفوع)</h3>
+      <p>لفتح المشاهد من 31 إلى 60، ادفع <strong>50 جنيه مصري</strong> عبر <strong>فودافون كاش</strong> ثم تواصل على تيليجرام: <a href="https://t.me/joker_428" target="_blank">@joker_428</a></p>
+    </div>
+  </div>
+  <script>
+    let scene = 1;
+    function nextScene() {
+      if (scene < 30) {
+        scene++;
+        document.getElementById('scene-text').innerText = `المشهد ${scene}: أحداث القصة مستمرة...`;
+      } else {
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('paywall').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
